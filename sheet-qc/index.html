@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-Time Sheet Metal Thickness Measurement App – Yousif Moawad Abd-Elsamad</title>
+<meta name="description" content="Project concept: a real-time sheet metal thickness measurement app for quality control.">
+<style>
+  :root { --accent:#0F52BA; --accent-soft:#eaf0fb; --text:#1a1d23; --muted:#5f6673; --line:#e6e9ef; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 16px; }
+  main { width:100%; max-width:680px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 30px rgba(15,82,186,.06); padding:44px 36px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+  .back { color:var(--muted); text-decoration:none; font-size:.9rem; }
+  .back:hover { color:var(--accent); }
+  .label { display:inline-block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:4px 12px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 16px; letter-spacing:-.015em; }
+  h1::after { content:""; display:block; width:56px; height:3px; background:var(--accent); border-radius:2px; margin-top:16px; }
+  .desc { font-size:1.05rem; color:#33383f; margin:0 0 28px; }
+  h2 { font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+  ul { list-style:none; padding:0; margin:0 0 28px; }
+  li { position:relative; padding:10px 0 10px 28px; border-bottom:1px solid var(--line); }
+  li:last-child { border-bottom:none; }
+  li::before { content:""; position:absolute; left:4px; top:1.25em; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .relevance { background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 18px; color:#243b6b; font-size:.97rem; margin:0; }
+  .relevance strong { color:var(--accent); }
+  footer { margin-top:28px; font-size:.85rem; color:var(--muted); text-align:center; }
+  footer a { color:var(--accent); text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+  @media (max-width:480px){ main{ padding:30px 20px; border-radius:14px;} h1{font-size:1.55rem;} }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="../">← All projects</a>
+    <span class="label">Project concept</span>
+  </div>
+  <h1>Real-Time Sheet Metal Thickness Measurement App</h1>
+  <p class="desc">A quality-control app concept that captures sheet thickness during or after cutting, compares readings to specification limits and GD&amp;T, and logs each part for incoming inspection and SPC charts.</p>
+
+  <h2>Key features</h2>
+  <ul>
+    <li>Instant pass/fail against acceptance limits with part-number and batch logging.</li>
+    <li>Alerts on out-of-spec readings and feeds the daily quality report.</li>
+    <li>Speeds accept/reject decisions and reduces scrap in sheet-metal QA.</li>
+  </ul>
+
+  <p class="relevance"><strong>Engineering relevance:</strong> Supports ISO 9001 quality control and SPC in sheet-metal fabrication.</p>
+</main>
+<footer>Yousif Moawad Abd-Elsamad · Senior Production &amp; Quality Control Engineer · <a href="../">Back to projects</a></footer>
+</body>
+</html>
