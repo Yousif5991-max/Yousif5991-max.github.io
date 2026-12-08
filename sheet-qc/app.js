@@ -80,18 +80,30 @@
 
   // ---------- chart ----------
   function prepCanvas(cv) {
-    const dpr = window.devicePixelRatio || 1;
-    const w = cv.clientWidth || 300, h = parseInt(cv.getAttribute('height'), 10) || 320;
-    cv.style.height = h + 'px';
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    // CSS size is the source of truth (CSS: width:100%; fixed height). Never read the
+    // width/height *attributes* here: assigning cv.width/cv.height rewrites them.
+    const rect = cv.getBoundingClientRect();
+    const w = Math.round(rect.width) || cv.clientWidth || 0;
+    const h = Math.round(rect.height) || cv.clientHeight || 0;
+    if (w < 2 || h < 2) return null; // not laid out yet -> redraw is scheduled by ResizeObserver
+    // Backing store = CSS size x dpr, with dpr clamped to 3 and total pixels capped
+    let scale = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
+    const MAX_SIDE = 4096, MAX_PIXELS = 8e6;
+    scale = Math.min(scale, MAX_SIDE / w, MAX_SIDE / h, Math.sqrt(MAX_PIXELS / (w * h)));
+    const bw = Math.max(1, Math.floor(w * scale)), bh = Math.max(1, Math.floor(h * scale));
+    if (cv.width !== bw) cv.width = bw;
+    if (cv.height !== bh) cv.height = bh;
     const ctx = cv.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!ctx) return null;
+    ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.font = '11px -apple-system, Segoe UI, Roboto, sans-serif';
     return { ctx, w, h };
   }
   function drawChart(cv, s) {
-    const { ctx, w, h } = prepCanvas(cv);
+    const prepped = prepCanvas(cv);
+    if (!prepped) return;
+    const { ctx, w, h } = prepped;
     const data = readings.slice(-CHART_N);
     const pad = { l: 52, r: w < 480 ? 44 : 56, t: 12, b: 26 };
     const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
@@ -293,7 +305,29 @@
     const b = ev.target.closest('[data-del]'); if (!b) return;
     readings = readings.filter(r => r.id !== b.getAttribute('data-del')); saveJSON(READ_KEY, readings); render();
   });
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+  // Re-render charts after layout, on resize / orientation change, and when a chart's box changes.
+  let rafId = 0;
+  function scheduleRender() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => { rafId = 0; render(); });
+  }
+  window.addEventListener('resize', scheduleRender);
+  window.addEventListener('orientationchange', scheduleRender);
+  window.addEventListener('pageshow', scheduleRender);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleRender);
+  if (window.ResizeObserver) {
+    document.querySelectorAll('canvas').forEach(cv => {
+      const box = cv.parentElement || cv;
+      let lastW = -1, lastH = -1;
+      new ResizeObserver(() => {
+        const r = box.getBoundingClientRect();
+        const w = Math.round(r.width), h = Math.round(r.height);
+        if (w === lastW && h === lastH) return; // ignore no-op notifications -> no render loop
+        lastW = w; lastH = h;
+        scheduleRender();
+      }).observe(box);
+    });
+  }
 
   load();
   $('sTarget').value = spec.target.toFixed(2);
