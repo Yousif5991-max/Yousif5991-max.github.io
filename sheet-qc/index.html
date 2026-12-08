@@ -3,52 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Real-Time Sheet Metal Thickness Measurement App – Yousif Moawad Abd-Elsamad</title>
-<meta name="description" content="Project concept: a real-time sheet metal thickness measurement app for quality control.">
-<style>
-  :root { --accent:#0F52BA; --accent-soft:#eaf0fb; --text:#1a1d23; --muted:#5f6673; --line:#e6e9ef; --bg:#f6f8fb; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 16px; }
-  main { width:100%; max-width:680px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 30px rgba(15,82,186,.06); padding:44px 36px; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-  .back { color:var(--muted); text-decoration:none; font-size:.9rem; }
-  .back:hover { color:var(--accent); }
-  .label { display:inline-block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:4px 12px; }
-  h1 { font-size:2rem; line-height:1.2; margin:0 0 16px; letter-spacing:-.015em; }
-  h1::after { content:""; display:block; width:56px; height:3px; background:var(--accent); border-radius:2px; margin-top:16px; }
-  .desc { font-size:1.05rem; color:#33383f; margin:0 0 28px; }
-  h2 { font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
-  ul { list-style:none; padding:0; margin:0 0 28px; }
-  li { position:relative; padding:10px 0 10px 28px; border-bottom:1px solid var(--line); }
-  li:last-child { border-bottom:none; }
-  li::before { content:""; position:absolute; left:4px; top:1.25em; width:8px; height:8px; border-radius:50%; background:var(--accent); }
-  .relevance { background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 18px; color:#243b6b; font-size:.97rem; margin:0; }
-  .relevance strong { color:var(--accent); }
-  footer { margin-top:28px; font-size:.85rem; color:var(--muted); text-align:center; }
-  footer a { color:var(--accent); text-decoration:none; }
-  footer a:hover { text-decoration:underline; }
-  @media (max-width:480px){ main{ padding:30px 20px; border-radius:14px;} h1{font-size:1.55rem;} }
-</style>
+<title>Real-Time Sheet Metal Thickness Measurement App – Interactive Demo</title>
+<meta name="description" content="Interactive client-side demo of a real-time sheet metal thickness measurement app with SPC control chart, by Yousif Moawad Abd-Elsamad.">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
+<div class="wrap">
   <div class="top">
     <a class="back" href="../">← All projects</a>
-    <span class="label">Project concept</span>
+    <span class="badge">Interactive demo · Client-side only</span>
   </div>
-  <h1>Real-Time Sheet Metal Thickness Measurement App</h1>
-  <p class="desc">A quality-control app concept that captures sheet thickness during or after cutting, compares readings to specification limits and GD&amp;T, and logs each part for incoming inspection and SPC charts.</p>
 
-  <h2>Key features</h2>
-  <ul>
-    <li>Instant pass/fail against acceptance limits with part-number and batch logging.</li>
-    <li>Alerts on out-of-spec readings and feeds the daily quality report.</li>
-    <li>Speeds accept/reject decisions and reduces scrap in sheet-metal QA.</li>
-  </ul>
+  <header class="hero">
+    <h1>Real-Time Sheet Metal Thickness Measurement App</h1>
+    <p>Enter thickness readings manually or stream simulated measurements. Each reading is checked against the target ± tolerance (specification limits), marked Pass/Fail, logged with a part number, and plotted on an SPC individuals (X) control chart. The full history is stored in your browser (localStorage).</p>
+  </header>
 
-  <p class="relevance"><strong>Engineering relevance:</strong> Supports ISO 9001 quality control and SPC in sheet-metal fabrication.</p>
-</main>
+  <div id="banner" class="banner" role="alert" aria-live="polite"></div>
+
+  <section class="kpis" aria-label="Dashboard">
+    <div class="card kpi"><h2>Latest reading</h2><div class="v" id="kLatest">—</div><div class="s" id="kLatestSub">no readings yet</div></div>
+    <div class="card kpi"><h2>First-pass yield</h2><div class="v" id="kFpy">—</div><div class="s" id="kFpySub">pass ÷ total</div></div>
+    <div class="card kpi"><h2>Out of spec</h2><div class="v" id="kOos">0</div><div class="s" id="kOosSub">of 0 readings</div></div>
+    <div class="card kpi"><h2>Process stats</h2><div class="v" id="kMean">—</div><div class="s" id="kSigma">σ̂ —</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Specification (target ± tolerance)</h2>
+      <form id="specForm" class="spec" novalidate>
+        <label>Target (mm)<input id="sTarget" type="number" step="0.01" inputmode="decimal" value="2.00"></label>
+        <label>+ Tolerance (mm)<input id="sPlus" type="number" step="0.001" min="0" inputmode="decimal" value="0.05"></label>
+        <label>− Tolerance (mm)<input id="sMinus" type="number" step="0.001" min="0" inputmode="decimal" value="0.05"></label>
+        <button type="submit" class="primary">Apply spec</button>
+      </form>
+      <p class="limits" id="limitsText"></p>
+      <p class="err" id="specErr"></p>
+    </div>
+
+    <div class="card">
+      <h2>Add a thickness reading</h2>
+      <form id="readForm" class="entry" novalidate>
+        <label>Part number<input id="fPart" placeholder="auto (SM-0001…)" maxlength="30" autocomplete="off"></label>
+        <label>Thickness (mm)<input id="fThk" type="number" step="0.001" min="0" inputmode="decimal" placeholder="2.012"></label>
+        <button type="submit" class="primary">Add reading</button>
+      </form>
+      <p class="err" id="readErr"></p>
+      <div class="simbar">
+        <button id="btnSim" type="button">▶ Start simulation</button>
+        <button id="btnOne" type="button" class="ghost">+1 simulated reading</button>
+        <button id="btnSample" type="button" class="ghost">Load sample data</button>
+        <button id="btnExport" type="button" class="ghost">Export CSV</button>
+        <button id="btnClear" type="button" class="danger">Clear history</button>
+      </div>
+      <p class="hint">Simulation adds a reading every 2 seconds: a random walk around the target with an occasional out-of-spec spike.</p>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <p class="chart-title">SPC individuals (X) control chart · last <span id="chartN">40</span> readings</p>
+    <canvas id="cSpc" height="320"></canvas>
+    <div class="legend">
+      <span><i style="border-color:#0F52BA"></i>Thickness</span>
+      <span><i style="border-color:#12805c"></i>CL (mean of readings)</span>
+      <span><i style="border-color:#b26a00;border-top-style:dashed"></i>UCL / LCL (from data)</span>
+      <span><i style="border-color:#c62828;border-top-style:dotted"></i>USL / LSL (spec)</span>
+      <span><b style="color:#c62828">●</b> Out of spec</span>
+    </div>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-size:.85rem;color:var(--accent);font-weight:600">How the limits are calculated</summary>
+      <ul class="rules" style="margin-top:8px">
+        <li><b>Specification limits</b> come from the user-set spec: USL = target + upper tolerance, LSL = target − lower tolerance. Pass/Fail and FPY use these.</li>
+        <li><b>Control limits</b> come from the data using an individuals (X) chart with moving range (n = 2): CL = mean(x), MR̄ = mean of |xᵢ − xᵢ₋₁|, σ̂ = MR̄ / 1.128, UCL/LCL = CL ± 3σ̂ (needs ≥ 2 readings).</li>
+        <li><b>Western Electric / Nelson rules checked:</b> Rule 1 – one point beyond 3σ; Rule 2 – 9 points in a row on the same side of CL; Rule 3 – 6 points in a row steadily increasing or decreasing.</li>
+      </ul>
+    </details>
+    <ul class="alerts" id="spcAlerts" style="margin-top:10px"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Reading history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Part no.</th><th>Thickness (mm)</th><th>Deviation (mm)</th><th>Status</th><th>Source</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
 <footer>Yousif Moawad Abd-Elsamad · Senior Production &amp; Quality Control Engineer · <a href="../">Back to projects</a></footer>
+<script src="app.js"></script>
 </body>
 </html>
