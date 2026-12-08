@@ -3,52 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-Based CNC Fault Tracking System – Yousif Moawad Abd-Elsamad</title>
-<meta name="description" content="Project concept: an AI-based CNC fault tracking system for sheet-metal production lines.">
-<style>
-  :root { --accent:#0F52BA; --accent-soft:#eaf0fb; --text:#1a1d23; --muted:#5f6673; --line:#e6e9ef; --bg:#f6f8fb; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 16px; }
-  main { width:100%; max-width:680px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 30px rgba(15,82,186,.06); padding:44px 36px; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-  .back { color:var(--muted); text-decoration:none; font-size:.9rem; }
-  .back:hover { color:var(--accent); }
-  .label { display:inline-block; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:4px 12px; }
-  h1 { font-size:2rem; line-height:1.2; margin:0 0 16px; letter-spacing:-.015em; }
-  h1::after { content:""; display:block; width:56px; height:3px; background:var(--accent); border-radius:2px; margin-top:16px; }
-  .desc { font-size:1.05rem; color:#33383f; margin:0 0 28px; }
-  h2 { font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
-  ul { list-style:none; padding:0; margin:0 0 28px; }
-  li { position:relative; padding:10px 0 10px 28px; border-bottom:1px solid var(--line); }
-  li:last-child { border-bottom:none; }
-  li::before { content:""; position:absolute; left:4px; top:1.25em; width:8px; height:8px; border-radius:50%; background:var(--accent); }
-  .relevance { background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 18px; color:#243b6b; font-size:.97rem; margin:0; }
-  .relevance strong { color:var(--accent); }
-  footer { margin-top:28px; font-size:.85rem; color:var(--muted); text-align:center; }
-  footer a { color:var(--accent); text-decoration:none; }
-  footer a:hover { text-decoration:underline; }
-  @media (max-width:480px){ main{ padding:30px 20px; border-radius:14px;} h1{font-size:1.55rem;} }
-</style>
+<title>AI-Based CNC Fault Tracking System – Interactive Demo</title>
+<meta name="description" content="Interactive client-side demo of an AI-based CNC fault tracking system for sheet-metal production lines, by Yousif Moawad Abd-Elsamad.">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
+<div class="wrap">
   <div class="top">
     <a class="back" href="../">← All projects</a>
-    <span class="label">Project concept</span>
+    <span class="badge">Interactive demo · Client-side only</span>
   </div>
-  <h1>AI-Based CNC Fault Tracking System</h1>
-  <p class="desc">A monitoring system concept that ingests Trumpf laser and punch-press alarms, downtime codes, and cycle times, then uses pattern learning to flag recurring faults early for preventive maintenance.</p>
 
-  <h2>Key features</h2>
-  <ul>
-    <li>Links machine logs and alarm codes to a live fault dashboard with predicted downtime risk.</li>
-    <li>Surfaces top recurring failures and recommended preventive-maintenance actions aligned with Lean Six Sigma.</li>
-    <li>Cuts unplanned CNC stops and raises line availability for sheet-metal production.</li>
-  </ul>
+  <header class="hero">
+    <h1>AI-Based CNC Fault Tracking System</h1>
+    <p>Log machine events (machine, alarm code, downtime, cycle time) manually or run the built-in simulator. A rule-based detection engine analyses thresholds, recurrence and trends in the recent event window, scores a predicted risk and raises alerts such as “Predicted fault” and “PM recommended”. All history is stored in your browser (localStorage).</p>
+  </header>
 
-  <p class="relevance"><strong>Engineering relevance:</strong> Built for sheet-metal fabrication cells running Trumpf laser, CO2 laser, and punch-press equipment.</p>
-</main>
+  <div id="banner" class="banner bad" role="alert" aria-live="polite"></div>
+
+  <section class="kpis" aria-label="Dashboard">
+    <div class="card kpi"><h2>Active faults</h2><div class="v" id="kActive">0</div><div class="s">in last <span class="win">20</span> events · <span id="kTotal">0</span> logged total</div></div>
+    <div class="card kpi" id="kRiskCard"><h2>Predicted risk</h2><div class="v" id="kRisk">Low</div><div class="s">score <span id="kScore">0</span>/100</div></div>
+    <div class="card kpi"><h2>Top recurring alarm</h2><div class="v" id="kTop">—</div><div class="s" id="kTopSub">no events yet</div></div>
+    <div class="card kpi"><h2>Total downtime</h2><div class="v" id="kDown">0 min</div><div class="s" id="kDownSub">all logged events</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Log a machine event</h2>
+      <form id="eventForm" novalidate>
+        <div class="row f5">
+          <label>Machine
+            <select id="fMachine">
+              <option>Trumpf Laser 3030</option>
+              <option>CO2 Laser 2kW</option>
+              <option>TruPunch</option>
+              <option>Press Brake 120T</option>
+            </select>
+          </label>
+          <label>Alarm code
+            <input id="fAlarm" list="alarmList" placeholder="e.g. E-1042" maxlength="20" autocomplete="off">
+            <datalist id="alarmList">
+              <option value="E-1042">Laser head collision</option>
+              <option value="E-2107">Gas pressure low</option>
+              <option value="E-3301">Punch tool wear</option>
+              <option value="E-4410">Sheet jam</option>
+              <option value="E-5522">Servo overload</option>
+              <option value="E-6604">Chiller temperature high</option>
+            </datalist>
+          </label>
+          <label>Downtime (min)
+            <input id="fDown" type="number" min="0" step="0.5" inputmode="decimal" placeholder="5">
+          </label>
+          <label>Cycle time (s)
+            <input id="fCycle" type="number" min="0" step="0.1" inputmode="decimal" placeholder="42">
+          </label>
+          <button type="submit" class="primary">Add event</button>
+        </div>
+        <p class="err" id="formErr"></p>
+      </form>
+      <div class="simbar btns" style="margin-top:10px">
+        <button id="btnSim" type="button">▶ Start simulation</button>
+        <button id="btnSample" type="button" class="ghost">Load sample data</button>
+        <button id="btnExport" type="button" class="ghost">Export CSV</button>
+        <button id="btnClear" type="button" class="danger">Clear history</button>
+      </div>
+      <p class="hint">Simulation adds a new machine event every 3 seconds. Sample data loads a realistic 18-event history that triggers detections.</p>
+    </div>
+
+    <div class="card">
+      <h2>Detection engine · alerts</h2>
+      <ul class="alerts" id="alerts"></ul>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:.85rem;color:var(--accent);font-weight:600">Detection rules &amp; risk scoring</summary>
+        <ul class="rules" style="margin-top:8px">
+          <li><b>Predicted fault</b> – same alarm code on the same machine ≥ 3 times in the last 20 events (+25 risk, +35 if ≥ 5).</li>
+          <li><b>PM recommended</b> – single stop ≥ 15 min (+20), or machine cumulative downtime ≥ 40 min in the window (+15).</li>
+          <li><b>Worsening trend</b> – average downtime in the later half of the window &gt; 1.5× the earlier half and at least 3 min higher (+15).</li>
+          <li><b>Slow cycle</b> – cycle time &gt; 1.8× the median cycle time of that machine (+10).</li>
+          <li>Risk level: Low &lt; 25 ≤ Medium &lt; 55 ≤ High (capped at 100).</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="grid3">
+    <div class="card"><p class="chart-title">Faults over time</p><canvas id="cTime" height="220"></canvas></div>
+    <div class="card"><p class="chart-title">Downtime by machine (min)</p><canvas id="cMachine" height="220"></canvas></div>
+    <div class="card"><p class="chart-title">Top alarm codes</p><canvas id="cAlarms" height="220"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>Event history</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Machine</th><th>Alarm</th><th>Downtime (min)</th><th>Cycle (s)</th><th>Source</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
 <footer>Yousif Moawad Abd-Elsamad · Senior Production &amp; Quality Control Engineer · <a href="../">Back to projects</a></footer>
+<script src="app.js"></script>
 </body>
 </html>
